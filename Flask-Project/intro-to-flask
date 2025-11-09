@@ -1,0 +1,13 @@
+Flask is a lightweight python based web framework used to build web applications and API.
+Its also known as micro-framework because it does not force you to any specific tool or 
+libraries you add what you need.
+
+
+why use it.
+1. Easy to learn and minimal bilerplate
+2. Flexible you decide database authentication, templates etc.
+3. Good for small to medium app, APIs and as starting point for bigger system.
+4. Building Rest APIs
+5. Dashboards
+6. Service machine learning models.
+7. 

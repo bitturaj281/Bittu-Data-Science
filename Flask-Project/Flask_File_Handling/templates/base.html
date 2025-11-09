@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Photo Gallery{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    // Enable dark mode support
+    if (
+      localStorage.theme === 'dark' ||
+      (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    ) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  </script>
+
+  <style>
+    body {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    nav {
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    nav.scrolled {
+      background-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      backdrop-filter: blur(10px);
+    }
+    .dark nav.scrolled {
+      background-color: rgba(24, 24, 27, 0.85);
+      box-shadow: 0 2px 10px rgba(255,255,255,0.05);
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 font-sans flex flex-col min-h-screen">
+
+  <!-- Navbar -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 shadow-sm">
+    <div class="container mx-auto flex items-center justify-between py-4 px-6">
+      <!-- Logo -->
+      <a href="{{ url_for('gallery') }}" class="text-2xl font-extrabold flex items-center space-x-2 text-indigo-600 dark:text-indigo-400">
+        <span>📸</span><span>MyPhotoVault</span>
+      </a>
+
+      <!-- Menu -->
+      <ul class="hidden md:flex space-x-6 text-gray-600 dark:text-gray-300 font-medium">
+        <li><a href="{{ url_for('upload_page') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Upload</a></li>
+        <li><a href="{{ url_for('gallery') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Gallery</a></li>
+      </ul>
+
+      <!-- Dark Mode Toggle -->
+      <button
+        id="theme-toggle"
+        class="ml-4 p-2 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition"
+        aria-label="Toggle dark mode"
+      >
+        <svg id="theme-toggle-light-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M10 2a1 1 0 0 1 1 1v1.05A7.002 7.002 0 0 1 17.95 9H19a1 1 0 1 1 0 2h-1.05A7.002 7.002 0 0 1 11 17.95V19a1 1 0 1 1-2 0v-1.05A7.002 7.002 0 0 1 2.05 11H1a1 1 0 1 1 0-2h1.05A7.002 7.002 0 0 1 9 3.05V2a1 1 0 0 1 1-1z"/>
+        </svg>
+        <svg id="theme-toggle-dark-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M17.293 13.293A8 8 0 1 1 8.707 2.707a8 8 0 0 0 8.586 10.586z"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-grow container mx-auto px-6 pt-24 pb-10 transition-all duration-300">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+    <div class="container mx-auto py-6 text-center text-gray-500 dark:text-gray-400 text-sm">
+      &copy; 2025 <span class="font-semibold text-indigo-600 dark:text-indigo-400">MyPhotoVault</span>. All rights reserved.
+    </div>
+  </footer>
+
+  <!-- JS: Navbar Scroll + Dark Mode -->
+  <script>
+    const navbar = document.getElementById('navbar');
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const darkIcon = document.getElementById('theme-toggle-dark-icon');
+    const lightIcon = document.getElementById('theme-toggle-light-icon');
+
+    // Navbar shadow on scroll
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 10) navbar.classList.add('scrolled');
+      else navbar.classList.remove('scrolled');
+    });
+
+    // Dark mode toggle logic
+    function updateThemeIcons() {
+      if (document.documentElement.classList.contains('dark')) {
+        darkIcon.classList.add('hidden');
+        lightIcon.classList.remove('hidden');
+      } else {
+        lightIcon.classList.add('hidden');
+        darkIcon.classList.remove('hidden');
+      }
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      if (document.documentElement.classList.contains('dark')) {
+        localStorage.theme = 'dark';
+      } else {
+        localStorage.theme = 'light';
+      }
+      updateThemeIcons();
+    });
+
+    // Initialize icons
+    updateThemeIcons();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyLibrary</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <style>
+    footer {
+      transition: transform 0.3s ease-in-out;
+    }
+    footer.hide {
+      transform: translateY(100%);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen bg-gray-50 text-gray-800">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white shadow-lg sticky top-0 z-50">
+    <div class="container mx-auto flex flex-wrap p-5 flex-col md:flex-row items-center">
+      
+      <!-- Logo -->
+      <a href="{{url_for('home')}}" class="flex title-font font-medium items-center mb-4 md:mb-0 transition-transform hover:scale-105">
+        <img src="https://cdn-icons-png.flaticon.com/512/1048/1048953.png"
+          alt="MyLibrary Logo" class="w-10 h-10 rounded-full shadow-md bg-white p-1">
+        <span class="ml-3 text-2xl font-semibold tracking-wide">MyLibrary.com</span>
+      </a>
+
+      <!-- Navigation -->
+      <nav class="md:ml-auto flex flex-wrap items-center text-base justify-center space-x-6">
+        {% if session.user_name %}
+          <a href="{{ url_for('home') }}" class="hover:text-yellow-200 transition">Home</a>
+          <a href="{{ url_for('all_customer') }}" class="hover:text-yellow-200 transition">All Customer</a>
+          <a href="#" class="hover:text-yellow-200 transition">Books</a>
+
+          <a href="#">
+            <button class="bg-white text-indigo-600 font-medium px-5 py-2 rounded-full shadow hover:shadow-md hover:bg-indigo-50 transition-all duration-200">
+              Dashboard
+            </button>
+          </a>
+
+          <a href="{{ url_for('user_logout') }}">
+            <button class="bg-red-500 text-white font-medium px-5 py-2 rounded-full hover:bg-red-600 shadow hover:shadow-lg transition-all duration-200">
+              Logout
+            </button>
+          </a>
+
+          <span class="ml-2 font-semibold text-sm bg-white/20 px-3 py-1 rounded-full">{{ session.user_name }}</span>
+        {% else %}
+          <a href="{{ url_for('home') }}" class="hover:text-yellow-200 transition">Home</a>
+          <a href="{{ url_for('customer_reg') }}" class="hover:text-yellow-200 transition">Sign Up</a>
+          <a href="{{ url_for('customer_login') }}" class="hover:text-yellow-200 transition">Login</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <!-- Header Close -->
+
+  <!-- Main Content -->
+  <main class="flex-grow container mx-auto px-5 py-10">
+    {% block content %}
+    {% endblock content %}
+  </main>
+
+  <!-- Footer -->
+  <footer id="siteFooter" class="bg-gray-900 text-gray-300 body-font fixed bottom-0 left-0 w-full shadow-lg z-40">
+    <div class="container mx-auto py-4 px-5 flex flex-col md:flex-row items-center justify-between">
+      
+      <a href="{{url_for('home')}}" class="flex items-center text-white mb-4 md:mb-0">
+        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+          alt="Footer Logo" class="w-10 h-10 rounded-full mr-3">
+        <span class="text-lg font-semibold tracking-wide">MyLibrary.com</span>
+      </a>
+
+      <p class="text-sm text-gray-400 text-center md:text-right">
+        © 2025 MyLibrary.com — All Rights Reserved
+      </p>
+
+      <div class="flex space-x-4 mt-4 md:mt-0">
+        <a href="#" class="hover:text-indigo-400 transition"><svg fill="currentColor" class="w-5 h-5" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" /></svg></a>
+        <a href="#" class="hover:text-indigo-400 transition"><svg fill="currentColor" class="w-5 h-5" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 01-3.14 1.53A4.48 4.48 0 0012 8v1A10.66 10.66 0 013 4s-4 9 5 13c3 2 9 2 13-4a4.5 4.5 0 00.08-.83A7.72 7.72 0 0023 3z" /></svg></a>
+        <a href="#" class="hover:text-indigo-400 transition"><svg fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"></path></svg></a>
+        <a href="#" class="hover:text-indigo-400 transition"><svg fill="currentColor" stroke="currentColor" class="w-5 h-5" viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z" /><circle cx="4" cy="4" r="2" stroke="none"></circle></svg></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Footer Hide Script -->
+  <script>
+    let lastScroll = 0;
+    const footer = document.getElementById('siteFooter');
+    window.addEventListener('scroll', () => {
+      const currentScroll = window.pageYOffset;
+      if (currentScroll > lastScroll) footer.classList.add('hide');
+      else footer.classList.remove('hide');
+      lastScroll = currentScroll <= 0 ? 0 : currentScroll;
+    });
+  </script>
+
+</body>
+</html>

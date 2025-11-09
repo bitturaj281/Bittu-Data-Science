@@ -1,0 +1,111 @@
+*"Good [morning/afternoon], my name is Bittu Raj. I completed my Bachelor of Computer Applications and have over five years of experience in Data Science.
+
+I have worked on end-to-end projects involving data collection, cleaning, feature engineering, and building predictive models. I am proficient in Python, SQL, machine learning libraries, and data visualization tools.
+
+In my previous roles, I’ve delivered projects like customer analytics, anomaly detection, and real-time dashboards, turning data into actionable business insights. I’m passionate about solving complex problems with data and continuously improving processes.
+
+I’m excited about this role because it aligns with my experience and skills, and I’m confident I can contribute effectively to your team."*
+
+
+
+*"Good morning, my name is Bittu Raj. I have around five years of experience in Data Science. I started my career with Vienna Advantage, where I worked for about two years as a Data Scientist, and for the last two years, I’ve been working at Botex AI as a Machine Learning Engineer.
+
+I completed my graduation and have been deeply involved in building data-driven solutions ever since. Over the years, I’ve worked on end-to-end projects — everything from data collection and cleaning to feature engineering, model building, and deployment. My key technical skills include Python, SQL, and machine learning libraries, along with data visualization tools like Matplotlib and Power BI.
+
+Some of the projects I’ve worked on include customer analytics, anomaly detection, and real-time dashboards — all focused on turning data into practical insights that help drive better decisions.
+
+One thing I really value in my work is collaboration. I enjoy working closely with teams across different departments — translating business needs into technical solutions that actually create impact.
+
+I’m passionate about solving complex problems through data, staying updated with new technologies, and continuously improving the way models perform in production. I’m excited about this opportunity because it fits well with my background and interests, and I’m confident that I can contribute meaningfully to your team."*
+
+
+
+
+from langgraph.graphs import stategraph, START, END
+from typing import TypedDict, Annotated
+from langchin_core.messages import BaseMessage, HumanMessage
+from langchain_openai import ChatOpenAI
+from langgraph.checkpoint.memory import MemorySaver
+
+
+from langgraph.graph.message import add_messages
+
+class chatState(TypedDict):
+    messages : Annotated[list[BaseMessage], add_messages]
+    
+    
+llm = ChatOpenAI()
+
+def chat_node(state: ChatState):
+    
+    # take user query from state
+    meaages = state['messages']
+    
+    # send to llm
+    response = llm.invoke(meaages)
+
+    # response stored in state
+    return {'messages': [response]}
+
+
+checkpointer = MemorySaver()
+graph = StateGraph(chatState)
+
+# add nodes
+graph.add_node('chat_node', chat_node)
+
+graph.add_edge(START, 'chat_node')
+graph.add_edge('chat_node', END)
+
+chatbot = graph.compile(checkpointer=checkpointer)
+
+thread_id = '1'
+while True:
+    user_message = input('Type here: ')
+    
+    print("User:", user_message)
+    
+    if user_message.lower() in ['exit', 'quit', 'bye']:
+        break 
+    config ={'configurable': {'thread_id': thread_id}}
+    response = chatbot.invoke({'messages': [HumanMessage(content=user_message)]}, config=config)
+    
+    print('AI':response['messages'][-1].content) 
+    
+    
+chatbot.get_state(config=config)
+    
+    
+    [User Browser] 
+     |
+     | 1. POST /chat {"message": "Hi there!"}
+     v
+[Flask Server]
+     |
+     | 2. Check/Create session_id
+     | 3. Prepare LangGraph input
+     v
+[LangGraph]
+     |
+     | 4. Route to chat_node
+     v
+[chat_node]
+     |
+     | 5. Send message to Groq LLM (LLaMA 3)
+     v
+[Groq LLM]
+     |
+     | 6. Return AI response
+     v
+[LangGraph]
+     |
+     | 7. Return response to Flask
+     v
+[Flask Server]
+     |
+     | 8. Save chat to MySQL
+     | 9. Return response to frontend
+     v
+[User Browser]
+     |
+     | 10. Display AI response

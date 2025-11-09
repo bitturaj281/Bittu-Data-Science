@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="header">
+    <h1>AI Assistant</h1>
+    <p>Smart. Fast. Professional.</p>
+  </header>
+
+  <div class="chat-container">
+    <div class="chat-box" id="chat-box"></div>
+    <div class="input-area">
+      <input type="text" id="user-input" placeholder="Type your message..." />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2025 AI Assistant • Powered by Flask</p>
+  </footer>
+
+  <script>
+    async function sendMessage() {
+      const input = document.getElementById("user-input");
+      const message = input.value.trim();
+      if (!message) return;
+
+      const chatBox = document.getElementById("chat-box");
+      chatBox.innerHTML += `<div class='user-message'><b>You:</b> ${message}</div>`;
+
+      input.value = "";
+
+      const response = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      });
+
+      const data = await response.json();
+      
+      // Convert **Markdown-like** responses into formatted HTML
+      const formattedResponse = data.response
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")        // **bold**
+        .replace(/#{1,6}\s?(.*)/g, "<h3>$1</h3>")                // headings
+        .replace(/^- (.*)/gm, "<li>$1</li>")                     // lists
+        .replace(/\n{2,}/g, "<br><br>");                         // line breaks
+
+      chatBox.innerHTML += `<div class='ai-message'><b>AI:</b><div class='ai-text'>${formattedResponse}</div></div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  </script>
+</body>
+</html>

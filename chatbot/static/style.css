@@ -1,0 +1,120 @@
+/* ===== Reset and Base ===== */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Roboto, sans-serif;
+  background-color: #f4f6f8;
+  color: #333;
+}
+
+/* ===== Header ===== */
+.header {
+  background: linear-gradient(90deg, #0078ff, #00b4d8);
+  color: white;
+  text-align: center;
+  padding: 1.5rem 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.header h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+.header p {
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+/* ===== Chat Container ===== */
+.chat-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 75vh;
+}
+
+/* ===== Chat Box ===== */
+.chat-box {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  background-color: #fdfdfd;
+}
+
+.user-message, .ai-message {
+  margin-bottom: 1rem;
+  line-height: 1.6;
+}
+
+.user-message {
+  text-align: right;
+  color: #004aad;
+}
+
+.ai-message {
+  text-align: left;
+  color: #111;
+}
+
+.ai-text {
+  background-color: #eef5ff;
+  border-left: 4px solid #0078ff;
+  padding: 10px 15px;
+  border-radius: 8px;
+  display: inline-block;
+  max-width: 90%;
+  text-align: left;
+}
+
+/* ===== Input Area ===== */
+.input-area {
+  display: flex;
+  padding: 10px;
+  border-top: 1px solid #ddd;
+  background-color: #fafafa;
+}
+
+.input-area input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  outline: none;
+  font-size: 1rem;
+  transition: 0.3s;
+}
+
+.input-area input:focus {
+  border-color: #0078ff;
+  box-shadow: 0 0 5px rgba(0, 120, 255, 0.2);
+}
+
+.input-area button {
+  background-color: #0078ff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 20px;
+  margin-left: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.input-area button:hover {
+  background-color: #005fcc;
+}
+
+/* ===== Footer ===== */
+.footer {
+  text-align: center;
+  background-color: #f1f1f1;
+  padding: 1rem;
+  font-size: 0.9rem;
+  color: #555;
+  border-top: 1px solid #ddd;
+}

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Upload Photos{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto mt-20 bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-lg border border-gray-100 dark:border-gray-700 transition-all duration-300">
+  <h1 class="text-3xl font-extrabold text-center mb-8 text-gray-800 dark:text-gray-100 relative inline-block w-full">
+    Upload Your Photos
+    <span class="absolute left-0 bottom-0 w-full h-1 bg-indigo-600 dark:bg-indigo-400 rounded-full"></span>
+  </h1>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="mb-6">
+        {% for category, message in messages %}
+          <div class="p-4 rounded-lg font-medium mb-3 text-white shadow-md
+                      {% if category == 'success' %}
+                        bg-green-600 dark:bg-green-700
+                      {% else %}
+                        bg-red-600 dark:bg-red-700
+                      {% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Upload Form -->
+  <form id="uploadForm" action="{{ url_for('upload_file') }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-6">
+    
+    <!-- Drag & Drop Zone -->
+    <div id="dropZone"
+         class="border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 hover:border-indigo-500 dark:hover:border-indigo-400 transition-all duration-300 rounded-2xl p-10 text-center cursor-pointer">
+      <p class="text-gray-600 dark:text-gray-300 mb-2 text-sm">Drag & drop your photos here</p>
+      <p class="text-gray-500 dark:text-gray-400 text-xs">or click to select</p>
+      <input id="fileInput" type="file" name="photos" multiple required
+             class="hidden" accept="image/*">
+    </div>
+
+    <!-- File Preview -->
+    <div id="previewContainer" class="hidden mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+    <!-- Progress Bar -->
+    <div id="progressContainer" class="hidden mt-6">
+      <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-3 overflow-hidden">
+        <div id="progressBar" class="bg-indigo-600 dark:bg-indigo-400 h-3 rounded-full transition-all duration-300" style="width: 0%;"></div>
+      </div>
+      <p id="progressText" class="text-center mt-2 text-gray-600 dark:text-gray-300 text-sm">0%</p>
+    </div>
+
+    <button id="uploadBtn" type="submit"
+      class="bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white font-semibold py-3 rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105">
+      ⬆️ Upload & View Gallery
+    </button>
+  </form>
+
+  <!-- Back to Gallery -->
+  <div class="text-center mt-8">
+    <a href="{{ url_for('gallery') }}"
+       class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium transition">
+       ← Back to Gallery
+    </a>
+  </div>
+</div>
+
+<!-- Drag & Drop + Preview + Remove + Progress Script -->
+<script>
+const dropZone = document.getElementById("dropZone");
+const fileInput = document.getElementById("fileInput");
+const previewContainer = document.getElementById("previewContainer");
+const uploadForm = document.getElementById("uploadForm");
+const progressContainer = document.getElementById("progressContainer");
+const progressBar = document.getElementById("progressBar");
+const progressText = document.getElementById("progressText");
+const uploadBtn = document.getElementById("uploadBtn");
+
+let selectedFiles = [];
+
+// Open file dialog
+dropZone.addEventListener("click", () => fileInput.click());
+
+// Highlight on drag
+dropZone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  dropZone.classList.add("border-indigo-500", "bg-indigo-50", "dark:bg-gray-600");
+});
+
+// Remove highlight
+dropZone.addEventListener("dragleave", () => {
+  dropZone.classList.remove("border-indigo-500", "bg-indigo-50", "dark:bg-gray-600");
+});
+
+// Handle dropped files
+dropZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropZone.classList.remove("border-indigo-500", "bg-indigo-50", "dark:bg-gray-600");
+  handleFiles(e.dataTransfer.files);
+});
+
+// Handle input change
+fileInput.addEventListener("change", (e) => {
+  handleFiles(e.target.files);
+});
+
+// Process and preview files
+function handleFiles(files) {
+  selectedFiles = [...selectedFiles, ...Array.from(files)];
+  updatePreview();
+}
+
+// Update preview container
+function updatePreview() {
+  previewContainer.innerHTML = "";
+  if (selectedFiles.length > 0) previewContainer.classList.remove("hidden");
+
+  selectedFiles.forEach((file, index) => {
+    if (!file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const imgWrapper = document.createElement("div");
+      imgWrapper.className = "relative group";
+
+      const img = document.createElement("img");
+      img.src = e.target.result;
+      img.className = "w-full h-32 object-cover rounded-xl shadow-md";
+
+      const removeBtn = document.createElement("button");
+      removeBtn.innerHTML = "✕";
+      removeBtn.type = "button";
+      removeBtn.className = "absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition";
+      removeBtn.onclick = () => removeFile(index);
+
+      imgWrapper.appendChild(img);
+      imgWrapper.appendChild(removeBtn);
+      previewContainer.appendChild(imgWrapper);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  const dataTransfer = new DataTransfer();
+  selectedFiles.forEach((file) => dataTransfer.items.add(file));
+  fileInput.files = dataTransfer.files;
+}
+
+// Remove selected file
+function removeFile(index) {
+  selectedFiles.splice(index, 1);
+  updatePreview();
+}
+
+// Handle form submission with progress
+uploadForm.addEventListener("submit", function(e) {
+  e.preventDefault();
+  
+  if (selectedFiles.length === 0) {
+    alert("Please select at least one file!");
+    return;
+  }
+
+  const formData = new FormData();
+  selectedFiles.forEach((file) => formData.append("photos", file));
+
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", uploadForm.action, true);
+
+  // Progress handler
+  xhr.upload.addEventListener("progress", (event) => {
+    if (event.lengthComputable) {
+      const percent = Math.round((event.loaded / event.total) * 100);
+      progressContainer.classList.remove("hidden");
+      progressBar.style.width = percent + "%";
+      progressText.textContent = percent + "%";
+    }
+  });
+
+  // When upload completes
+  xhr.onload = () => {
+    if (xhr.status === 200) {
+      progressBar.style.width = "100%";
+      progressText.textContent = "Upload Complete ✅";
+      setTimeout(() => window.location.href = "{{ url_for('gallery') }}", 1000);
+    } else {
+      progressText.textContent = "Upload Failed ❌";
+      progressBar.classList.replace("bg-indigo-600", "bg-red-600");
+    }
+  };
+
+  // Disable button during upload
+  uploadBtn.disabled = true;
+  uploadBtn.classList.add("opacity-70", "cursor-not-allowed");
+  uploadBtn.innerText = "Uploading...";
+
+  xhr.send(formData);
+});
+</script>
+{% endblock %}

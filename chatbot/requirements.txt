@@ -1,0 +1,7 @@
+flask
+flask-cors
+mysql-connector-python
+langgraph
+langchain-core
+langchain-groq
+python-dotenv

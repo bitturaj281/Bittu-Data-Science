@@ -1,0 +1,15 @@
+.com{
+    width: 300px;
+    height: 300px;
+    border: 1px solid;
+}
+
+.row{
+    display: flex;
+    justify-content: space-around;
+}
+
+.com img{
+    height: 100%;
+    width: 100%;
+}
